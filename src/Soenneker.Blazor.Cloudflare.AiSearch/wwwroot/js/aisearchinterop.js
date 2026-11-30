@@ -164,7 +164,34 @@ const searchBarStyles = `
 `;
 
 const searchBarDismissals = new WeakMap();
+const documentDismissals = new WeakMap();
 const dismissedAttribute = "data-soenneker-search-dismissed";
+
+function observeOutsideClicks(searchBar) {
+    const owner = searchBar.ownerDocument;
+    let group = documentDismissals.get(owner);
+    if (!group) {
+        const bars = new Set();
+        const onPointerDown = event => {
+            const path = event.composedPath();
+            for (const bar of bars) {
+                if (!bar.hasAttribute(dismissedAttribute) && !path.includes(bar))
+                    bar.setAttribute(dismissedAttribute, "");
+            }
+        };
+        group = { bars, onPointerDown };
+        documentDismissals.set(owner, group);
+        owner.addEventListener("pointerdown", onPointerDown, true);
+    }
+    group.bars.add(searchBar);
+    return () => {
+        group.bars.delete(searchBar);
+        if (!group.bars.size) {
+            owner.removeEventListener("pointerdown", group.onPointerDown, true);
+            documentDismissals.delete(owner);
+        }
+    };
+}
 
 function configureSearchBarDismissal(searchBar) {
     if (searchBarDismissals.has(searchBar))
@@ -173,23 +200,18 @@ function configureSearchBarDismissal(searchBar) {
     const show = () => searchBar.removeAttribute(dismissedAttribute);
     const dismiss = () => searchBar.setAttribute(dismissedAttribute, "");
 
-    const onDocumentPointerDown = event => {
-        if (!event.composedPath().includes(searchBar))
-            dismiss();
-    };
-
     const onResultClick = event => {
         if (event.composedPath().some(element => element?.matches?.("a.search-result-item")))
             queueMicrotask(dismiss);
     };
 
-    document.addEventListener("pointerdown", onDocumentPointerDown, true);
+    const stopObserving = observeOutsideClicks(searchBar);
     searchBar.addEventListener("focusin", show);
     searchBar.addEventListener("input", show);
     searchBar.addEventListener("click", onResultClick);
 
     searchBarDismissals.set(searchBar, () => {
-        document.removeEventListener("pointerdown", onDocumentPointerDown, true);
+        stopObserving();
         searchBar.removeEventListener("focusin", show);
         searchBar.removeEventListener("input", show);
         searchBar.removeEventListener("click", onResultClick);
