@@ -49,10 +49,10 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
         <PackageReference Include="Soenneker.Asyncs.Initializers" Version="11.0.145" />
-        <PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.1864" />
+        <PackageReference Include="Soenneker.Blazor.Utils.ResourceLoader" Version="11.0.1865" />
         <PackageReference Include="Soenneker.Gen.EnumValues" Version="11.0.68" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Gen.Web.Minifier" Version="11.0.89" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Gen.Web.Minifier" Version="11.0.91" PrivateAssets="all" />
     </ItemGroup>
 </Project>
