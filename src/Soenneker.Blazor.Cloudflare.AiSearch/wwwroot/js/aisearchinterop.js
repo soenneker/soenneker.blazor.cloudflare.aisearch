@@ -3,6 +3,10 @@ const searchBarStyles = `
         display: none !important;
     }
 
+    .search-submit-button {
+        color: var(--search-snippet-primary-foreground, white);
+    }
+
     .search-input-wrapper {
         min-height: 38px;
         padding: 0 11px;
