@@ -54,7 +54,12 @@ public abstract class CloudflareAiSearchComponentBase<TConfiguration> : Componen
 
         Dictionary<string, object?> attributes = _attributes;
         attributes.Clear();
-        if (AdditionalAttributes is not null)
+        if (AdditionalAttributes is Dictionary<string, object?> dictionary && dictionary.GetType() == typeof(Dictionary<string, object?>))
+        {
+            foreach (KeyValuePair<string, object?> attribute in dictionary)
+                attributes[attribute.Key] = attribute.Value;
+        }
+        else if (AdditionalAttributes is not null)
         {
             foreach (KeyValuePair<string, object?> attribute in AdditionalAttributes)
                 attributes[attribute.Key] = attribute.Value;
